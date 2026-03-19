@@ -53,3 +53,42 @@ export function Sidebar() {
     </aside>
   );
 }
+
+2. Ensamblar el Layout en App.jsx
+Ahora importamos el componente Sidebar dentro de nuestro archivo principal y configuramos el área de trabajo derecha. Reemplaza el contenido de src/App.jsx con esto:
+
+import React from 'react';
+import { Sidebar } from './components/Sidebar';
+
+function App() {
+  return (
+    /* Contenedor principal: flex coloca el Sidebar y el Main uno al lado del otro */
+    <div className="flex h-screen bg-dark text-white">
+      
+      {/* Instanciamos nuestra "pieza de Lego" */}
+      <Sidebar />
+
+      {/* Área de Trabajo
+          flex-1: Ocupa el ancho restante que no usa el Sidebar.
+          overflow-y-auto: Permite scroll vertical solo en esta zona si el contenido es muy largo. */}
+      <main className="flex-1 p-8 overflow-y-auto">
+        <header className="mb-8">
+          <h1 className="text-3xl font-bold">Bienvenida, Profe 👋</h1>
+          <p className="text-gray-400 mt-1">¿Qué contenido vamos a procesar hoy?</p>
+        </header>
+
+        {/* Contenedor temporal (Placeholder) */}
+        <div className="bg-dark-card border border-gray-800 rounded-xl p-6 shadow-lg">
+          <p className="text-gray-400">
+            El área de trabajo está lista para recibir el formulario.
+          </p>
+        </div>
+      </main>
+
+    </div>
+  );
+}
+
+export default App;
+
+
