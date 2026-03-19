@@ -1,123 +1,106 @@
-Paso 1: Importar los "Hooks" de React
-Abre tu archivo src/components/AIGenerator.jsx. Ve a la primera línea y cambia la importación para traer el hook useState.
+## Etapa 4: Lógica de Estado y Manejo de Formularios (React Hooks)
 
-// 1. IMPORTACIONES
+En el desarrollo web moderno, no leemos los valores de los inputs usando `document.getElementById()`. En su lugar, utilizamos la memoria interna de React llamada **Estado (State)** a través del hook `useState`. 
+
+Esta arquitectura permite que la interfaz de usuario reaccione instantáneamente a cualquier cambio en los datos sin necesidad de recargar la página (comportamiento "Single Page Application").
+
+### 1. Implementación del Estado en el Componente
+
+Abrimos el archivo `src/components/AIGenerator.jsx` y modificamos la lógica superior para importar el hook `useState` y definir las variables que almacenarán los datos del formulario y el estado de carga de la interfaz.
+
+```javascript
 import React, { useState } from 'react';
-import { Sparkles, FileText, Send, Loader2 } from 'lucide-react'; // Añadimos Loader2 para cuando cargue
-
-Paso 2: Crear la Memoria del Componente (El Estado)
-Justo debajo de export function AIGenerator() {, vamos a crear las "cajas" donde guardaremos lo que el usuario escriba. Pega este bloque:
+import { Sparkles, FileText, Send, Loader2 } from 'lucide-react';
 
 export function AIGenerator() {
   // --- EL ESTADO (La memoria del componente) ---
-  // useState('') significa "empieza vacío". 
-  // 'titulo' es la variable que leemos, 'setTitulo' es la función que usamos para guardar cosas ahí.
   const [titulo, setTitulo] = useState('');
   const [contenido, setContenido] = useState('');
-  const [accion, setAccion] = useState('resumen'); // Empieza por defecto en "resumen"
+  const [accion, setAccion] = useState('resumen');
   
-  // Este estado es para saber si la IA está "pensando" y mostrar un spinner
+  // Estado para controlar la UI mientras la IA procesa
   const [cargando, setCargando] = useState(false); 
 
-  // --- LA LÓGICA DE NEGOCIO ---
-  // Esta función se ejecuta cuando hacemos clic en "Generar con IA"
+  // --- LÓGICA DE NEGOCIO (Simulación de API) ---
   const manejarEnvio = async (evento) => {
-    evento.preventDefault(); // Evita que la página se recargue (comportamiento por defecto de HTML)
+    evento.preventDefault(); // Evita la recarga del navegador al enviar el form
     
-    // Validación básica: Si no hay texto, no hacemos nada
+    // Validación de seguridad básica
     if (contenido.trim() === '') {
       alert("Por favor, pega el contenido de la clase primero.");
       return;
     }
 
-    // Encendemos el modo "cargando"
+    // Activamos la animación de carga en el botón
     setCargando(true);
 
-    // Aquí simularemos que llamamos a la IA de Google.
-    // Como aún no tenemos la llave de la API, haremos una pausa falsa de 2 segundos.
+    // Formateamos los datos en un objeto JSON listo para enviar a la API
     console.log("Enviando a la IA:", { titulo, contenido, accion });
     
+    // Simulamos la latencia (retraso) de una llamada a un servidor externo (2 segundos)
     setTimeout(() => {
-      // Apagamos el modo cargando después de 2 segundos
       setCargando(false);
       alert("¡Simulación terminada! Mira la consola (F12) para ver los datos atrapados.");
-      // Limpiamos los campos para el próximo uso
+      // Limpiamos la memoria tras el envío exitoso
       setTitulo('');
       setContenido('');
     }, 2000);
   };
 
-  return (
-    // ... el resto del HTML ...
+2. Data Binding (Enlace de Datos Bidireccional)
+Modificamos el HTML del componente para conectar ("atar") los elementos visuales con las variables de estado.
 
-Paso 3: Conectar el HTML con el Estado (Data Binding)
-Ahora tenemos que "atar" las cajas de texto de nuestro HTML a las variables de estado que acabamos de crear.
+El atributo value={variable} hace que el input muestre lo que hay en memoria.
 
-Baja hasta donde empieza el <form> y modifícalo para que quede exactamente así (lee los comentarios, son cruciales):
+El evento onChange={(e) => setVariable(e.target.value)} hace que cada pulsación de tecla actualice la memoria instantáneamente.
 
-{/* Añadimos onSubmit para que escuche el clic del botón o la tecla Enter */}
+return (
+    // ... contenedor superior ...
+      
+      {/* Atamos el evento onSubmit del formulario a nuestra función lógica */}
       <form onSubmit={manejarEnvio} className="space-y-6">
         
-        {/* BLOQUE 1: TÍTULO */}
         <div>
           <label className="block text-sm font-medium text-gray-400 mb-2">
-            Título del Material (Opcional)
+            Título del Material
           </label>
           <input 
             type="text" 
-            placeholder="Ej: Arquitectura de Microcontroladores ESP32..." 
-            // 1. Le decimos qué variable mostrar
             value={titulo} 
-            // 2. Cada vez que tipeo una letra, 'e.target.value' captura esa letra y la guarda en el estado
             onChange={(e) => setTitulo(e.target.value)}
-            className="w-full bg-dark border border-gray-700 rounded-lg p-3 text-white placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-brand transition-all"
+            className="..."
           />
         </div>
 
-        {/* BLOQUE 2: ÁREA DE TEXTO */}
         <div>
           <label className="block text-sm font-medium text-gray-400 mb-2">
-            Contenido Base (Pega aquí el texto de tu clase)
+            Contenido Base
           </label>
           <textarea 
-            placeholder="Pega aquí el texto del manual, apunte o artículo..."
-            // Atamos el contenido bruto a nuestra variable 'contenido'
             value={contenido}
             onChange={(e) => setContenido(e.target.value)}
-            className="w-full h-48 bg-dark border border-gray-700 rounded-lg p-3 text-white placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-brand transition-all resize-none"
+            className="..."
           ></textarea>
         </div>
 
-        {/* BLOQUE 3: SELECTOR Y BOTÓN */}
         <div className="flex items-end gap-4">
-          
           <div className="flex-1">
-            <label className="block text-sm font-medium text-gray-400 mb-2">
-              ¿Qué necesitas generar?
-            </label>
             <select 
-              // Atamos el selector a la variable 'accion'
               value={accion}
               onChange={(e) => setAccion(e.target.value)}
-              className="w-full bg-dark border border-gray-700 rounded-lg p-3 text-white focus:outline-none focus:ring-1 focus:ring-brand appearance-none cursor-pointer"
+              className="..."
             >
               <option value="resumen">Resumen para alumnos</option>
-              <option value="examen">Examen Múltiple Choice (5 preguntas)</option>
-              <option value="rubrica">Rúbrica de Evaluación</option>
-              <option value="proyecto">Idea de Proyecto Práctico</option>
+              {/* ... más opciones ... */}
             </select>
           </div>
 
-          {/* BOTÓN MÁGICO 
-              Cambiamos type="button" a type="submit".
-              Si "cargando" es verdadero, deshabilitamos el botón y le bajamos la opacidad.
-          */}
+          {/* Renderizado Condicional: Modifica su aspecto y estado según la variable "cargando" */}
           <button 
             type="submit" 
             disabled={cargando}
-            className={`bg-brand hover:bg-blue-600 text-white font-medium py-3 px-6 rounded-lg transition-colors flex items-center gap-2 ${cargando ? 'opacity-50 cursor-not-allowed' : ''}`}
+            className={`... ${cargando ? 'opacity-50 cursor-not-allowed' : ''}`}
           >
-            {/* Renderizado condicional: Si está cargando muestra el spinner rotando, si no, el texto */}
             {cargando ? (
               <>
                 <Loader2 size={18} className="animate-spin" />
@@ -130,27 +113,8 @@ Baja hasta donde empieza el <form> y modifícalo para que quede exactamente así
               </>
             )}
           </button>
-          
         </div>
-
       </form>
-
-
-¡A probar la lógica!
-Guarda los cambios.
-
-Abre tu navegador (http://localhost:5173/).
-
-Presiona F12 para abrir las herramientas de desarrollador y ve a la pestaña Consola (Console).
-
-Escribe un título ("Hardware 101"), pega cualquier texto largo en la caja grande y dale a "Generar con IA".
-
-¿Qué debería pasar?
-
-El botón cambiará a "Procesando..." y un ícono dará vueltas.
-
-A los 2 segundos, saltará una alerta diciendo "Simulación terminada".
-
-Si miras la Consola, verás un objeto con todos los datos perfectamente capturados y listos para enviárselos a la IA real.
-
-Las cajas de texto se limpiarán solas.
+    // ... cierre de contenedores ...
+  );
+}
